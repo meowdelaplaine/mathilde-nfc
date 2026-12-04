@@ -1,20 +1,46 @@
 /* ==========================================================
-   🌸 SCRIPT COMMUN (chargé par toutes les pages)
+   SCRIPT COMMUN (chargé par toutes les pages)
    ========================================================== */
 
-/* ⚙️ LISTE DES ONGLETS
-   archived: true  → l'onglet quitte le menu et va dans « Archives »
-   locked: true    → l'onglet est verrouillé (clic = chaînes + secousse)
-   Pour DÉBLOQUER l'anniversaire : mets locked: false (ou supprime locked: true) */
+/* ----------------------------------------------------------
+   IMAGES À LA PLACE DES EMOJIS
+   Tes images sont dans le dossier "images" et s'appellent
+   emo1.png, emo2.png ... emo18.png (PNG à fond transparent).
+   Si tu utilises un autre format (ex. webp), change EMO_EXT.
+   ---------------------------------------------------------- */
+const EMO_DIR = "images/";
+const EMO_EXT = "png";
+
+/* ----------------------------------------------------------
+   LISTE DES ONGLETS
+   archived: true -> l'onglet quitte le menu et va dans « Archives »
+   locked: true   -> l'onglet est verrouillé (clic = chaînes + secousse)
+   Pour DÉBLOQUER l'anniversaire : supprime  locked: true
+   ---------------------------------------------------------- */
 const SITE_PAGES = [
-  { id: "accueil",    file: "index.html",          label: "Accueil",         emoji: "🌸", desc: "Le point de départ de ton petit univers.",        archived: false },
-  { id: "motivation", file: "motivation.html",     label: "Motivation",      emoji: "💪", desc: "Des mots doux et des boosts d'énergie.",           archived: false },
-  { id: "book",       file: "book.html",           label: "Book",            emoji: "📖", desc: "Ta bibliothèque : lus, à lire, en physique ou non.", archived: false },
-  { id: "jeux",       file: "jeux.html",           label: "Jeux",            emoji: "🎮", desc: "Memory, pétales à attraper, quiz manga.",          archived: false },
-  { id: "anniv26",    file: "anniversaire26.html", label: "Anniversaire 26", emoji: "🎂", desc: "Une page rien que pour la fête !",                 archived: false, locked: true },
-  { id: "noel2026",   file: "noel2026.html",       label: "Noël 2026",       emoji: "🎄", desc: "Calendrier de l'avent et magie de Noël.",          archived: false },
-  { id: "archives",   file: "archives.html",       label: "Archives",        emoji: "📚", desc: "Tous les souvenirs à revisiter.",                  archived: false, fixed: true }
+  { id: "accueil",    file: "index.html",          label: "Accueil",         ep: "第一話", kanji: "花", desc: "Le point de départ du jardin.",                  archived: false },
+  { id: "motivation", file: "motivation.html",     label: "Motivation",      ep: "第二話", kanji: "光", desc: "Des mots justes pour les jours qui pèsent.",     archived: false },
+  { id: "book",       file: "book.html",           label: "Book",            ep: "第三話", kanji: "本", desc: "Lus, à lire, en physique ou non.",              archived: false },
+  { id: "jeux",       file: "jeux.html",           label: "Jeux",            ep: "第四話", kanji: "遊", desc: "Memory, pétales et quiz anime.",                archived: false },
+  { id: "anniv26",    file: "anniversaire26.html", label: "Anniversaire 26", ep: "第五話", kanji: "祝", desc: "Un épisode spécial, rien que pour la fête.",    archived: false, locked: true },
+  { id: "noel2026",   file: "noel2026.html",       label: "Noël 2026",       ep: "第六話", kanji: "雪", desc: "Calendrier de l'avent et magie hivernale.",     archived: false },
+  { id: "archives",   file: "archives.html",       label: "Archives",        ep: "第七話", kanji: "記", desc: "Les épisodes précédents, à revisiter.",         archived: false, fixed: true }
 ];
+
+function emoSrc(n) { return EMO_DIR + "emo" + n + "." + EMO_EXT; }
+
+/* Balise <img> d'une image. quiet = true : si l'image manque, on la cache.
+   Sinon un petit cercle pointillé "emoN" s'affiche (pratique pour voir ce qui manque). */
+function emoImg(n, cls, quiet) {
+  const onerr = quiet ? "this.style.display='none'" : "emoMissing(this," + n + ")";
+  return '<img class="emo' + (cls ? " " + cls : "") + '" src="' + emoSrc(n) + '" alt="" draggable="false" onerror="' + onerr + '">';
+}
+function emoMissing(img, n) {
+  const s = document.createElement("span");
+  s.className = "emo-missing";
+  s.textContent = "emo" + n;
+  img.replaceWith(s);
+}
 
 (function () {
   "use strict";
@@ -30,39 +56,32 @@ const SITE_PAGES = [
       .filter(p => !p.archived || p.fixed)
       .map(p => {
         if (p.locked && p.id !== currentId) {
-          return `<a href="#" class="locked" data-locked="1" aria-disabled="true" title="Bientôt disponible">🔒 ${p.label}</a>`;
+          return '<a href="#" class="locked" data-locked="1" aria-disabled="true" title="Bientôt disponible">' +
+            emoImg(10, "", true) + p.label + "</a>";
         }
-        return `<a href="${p.file}" class="${p.id === currentId ? "active" : ""}">${p.emoji} ${p.label}</a>`;
+        return '<a href="' + p.file + '" class="' + (p.id === currentId ? "active" : "") + '">' + p.label + "</a>";
       })
       .join("");
   }
 
-  /* ---------- 🔒 ANIMATION CHAÎNES + SECOUSSE ---------- */
+  /* ---------- ANIMATION CHAÎNES + SECOUSSE ---------- */
   let lockBusy = false;
   window.lockedClick = function () {
     if (lockBusy) return;
     lockBusy = true;
-
     const o = document.createElement("div");
     o.className = "chains";
     o.innerHTML =
       '<div class="chain" style="--a:-24deg;--y:-70px;--from:-130vw"></div>' +
       '<div class="chain" style="--a:24deg;--y:70px;--from:130vw"></div>' +
       '<div class="chain" style="--a:0deg;--y:0px;--from:-130vw"></div>' +
-      '<div class="chains-lock">🔒<span>Pas encore, patience…</span></div>';
+      '<div class="chains-lock">' + emoImg(10, "", true) + "<span>Pas encore, patience…</span></div>";
     body.appendChild(o);
-
-    // L'écran bouge au moment où les chaînes s'abattent
     setTimeout(() => body.classList.add("shake"), 250);
     setTimeout(() => body.classList.remove("shake"), 1000);
-
-    // Petite vibration sur téléphone (si supporté)
     try { if (navigator.vibrate) navigator.vibrate([90, 50, 90]); } catch (e) {}
-
     setTimeout(() => { o.remove(); lockBusy = false; }, 2100);
   };
-
-  // Un seul écouteur pour tous les éléments verrouillés (menu + cartes d'accueil)
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-locked]");
     if (!t) return;
@@ -70,53 +89,54 @@ const SITE_PAGES = [
     window.lockedClick();
   });
 
-  /* ---------- PÉTALES ---------- */
+  /* ---------- PÉTALES QUI TOMBENT (data-fall="1,2,3" = numéros d'images) ---------- */
   function petals() {
-    const list = (body.dataset.fall || "🌸,🌷,🌺,✨").split(",");
-    const count = window.innerWidth < 600 ? 9 : 16;
+    const ids = (body.dataset.fall || "1,2,3").split(",").map(s => parseInt(s, 10)).filter(n => n > 0);
+    if (!ids.length) return;
+    const count = window.innerWidth < 600 ? 8 : 14;
     for (let i = 0; i < count; i++) {
       const p = document.createElement("div");
       p.className = "petal";
-      p.textContent = list[Math.floor(Math.random() * list.length)];
+      p.innerHTML = emoImg(ids[Math.floor(Math.random() * ids.length)], "", true);
+      p.firstChild.style.width = 16 + Math.random() * 16 + "px";
       p.style.left = Math.random() * 100 + "vw";
-      p.style.fontSize = 14 + Math.random() * 18 + "px";
       p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
-      p.style.animationDuration = 9 + Math.random() * 10 + "s";
-      p.style.animationDelay = -Math.random() * 18 + "s";
+      p.style.animationDuration = 10 + Math.random() * 10 + "s";
+      p.style.animationDelay = -Math.random() * 20 + "s";
       body.appendChild(p);
     }
   }
 
-  /* ---------- ÉTINCELLES ---------- */
-  function sparkles() {
+  /* ---------- POUSSIÈRE DORÉE DANS LA COUVERTURE (pur CSS) ---------- */
+  function dust() {
     const hero = document.querySelector(".hero");
     if (!hero) return;
-    const marks = ["✦", "✧", "★", "✿"];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 18; i++) {
       const s = document.createElement("span");
-      s.className = "sparkle";
-      s.textContent = marks[i % marks.length];
-      s.style.left = Math.random() * 96 + "%";
-      s.style.top = Math.random() * 90 + "%";
-      s.style.fontSize = 12 + Math.random() * 20 + "px";
+      s.className = "dust";
+      const sz = 2 + Math.random() * 3;
+      s.style.width = s.style.height = sz + "px";
+      s.style.left = Math.random() * 98 + "%";
+      s.style.top = Math.random() * 94 + "%";
       s.style.animationDelay = -Math.random() * 3 + "s";
+      s.style.animationDuration = 2.5 + Math.random() * 3 + "s";
       hero.appendChild(s);
     }
   }
 
-  /* ---------- EXPLOSION D'EMOJIS ---------- */
-  window.burst = function (emojis, n, x, y) {
-    emojis = emojis || ["🌸", "💖", "✨", "🎀"];
-    n = n || 14;
+  /* ---------- EXPLOSION D'IMAGES : burst([1,5,6], 12, x, y) ---------- */
+  window.burst = function (ids, n, x, y) {
+    ids = ids || [1, 5, 6, 2];
+    n = n || 12;
     x = x == null ? window.innerWidth / 2 : x;
     y = y == null ? window.innerHeight / 2 : y;
     for (let i = 0; i < n; i++) {
       const el = document.createElement("span");
       el.className = "pop";
-      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.innerHTML = emoImg(ids[Math.floor(Math.random() * ids.length)], "", true);
+      el.firstChild.style.width = 18 + Math.random() * 16 + "px";
       el.style.left = x + "px";
       el.style.top = y + "px";
-      el.style.fontSize = 18 + Math.random() * 18 + "px";
       const a = Math.random() * Math.PI * 2;
       const d = 80 + Math.random() * 160;
       el.style.setProperty("--tx", Math.cos(a) * d + "px");
@@ -143,9 +163,8 @@ const SITE_PAGES = [
     el.addEventListener("pointermove", e => {
       if (!active) return;
       const p = el.offsetParent || document.body;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      const l = Math.max(0, Math.min(sl + dx, p.clientWidth - el.offsetWidth));
-      const t = Math.max(0, Math.min(st + dy, p.clientHeight - el.offsetHeight));
+      const l = Math.max(0, Math.min(sl + e.clientX - sx, p.clientWidth - el.offsetWidth));
+      const t = Math.max(0, Math.min(st + e.clientY - sy, p.clientHeight - el.offsetHeight));
       el.style.left = l + "px";
       el.style.top = t + "px";
     });
@@ -160,10 +179,15 @@ const SITE_PAGES = [
     };
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
-    el.addEventListener("dblclick", e => window.burst(["💖", "✨", "🌸"], 8, e.clientX, e.clientY));
+    el.addEventListener("dblclick", e => window.burst([1, 6, 5], 8, e.clientX, e.clientY));
   }
   window.makeDraggable = makeDraggable;
 
+  /* ----------------------------------------------------------
+     spawnStickers([...]) : décors déplaçables
+       { e: 1, x: 5, y: 20, s: 54 }  e = numéro d'image (emo1...), x/y = position en %, s = largeur en px
+       { html: polaroid("images/photo1.jpg", "Légende"), x: 5, y: 20 }  pour une photo
+     ---------------------------------------------------------- */
   window.spawnStickers = function (list) {
     const stage = document.getElementById("stage");
     if (!stage) return;
@@ -172,11 +196,11 @@ const SITE_PAGES = [
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
       const el = document.createElement("div");
-      el.className = "sticker" + (it.cls ? " " + it.cls : "");
-      if (it.html) el.innerHTML = it.html; else el.textContent = it.c;
+      el.className = "sticker";
+      el.innerHTML = it.html ? it.html : emoImg(it.e, "", true);
+      el.style.setProperty("--s", (it.s || 54) + "px");
       el.style.left = saved ? saved.l : it.x + "%";
       el.style.top = saved ? saved.t : it.y + "%";
-      el.style.fontSize = (it.s || 44) + "px";
       stage.appendChild(el);
       makeDraggable(el, (l, t) => {
         try { localStorage.setItem(key, JSON.stringify({ l, t })); } catch (e) {}
@@ -184,22 +208,24 @@ const SITE_PAGES = [
     });
   };
 
+  /* Photo encadrée (cadre "Photo" si l'image n'existe pas encore) */
   window.polaroid = function (src, caption) {
     const id = "ph" + Math.random().toString(36).slice(2, 7);
     setTimeout(() => {
       const img = document.getElementById(id);
-      if (img) img.onerror = () => { img.outerHTML = '<div class="ph">📷</div>'; };
-      if (img && img.complete && img.naturalWidth === 0) img.onerror();
+      if (!img) return;
+      img.onerror = () => { img.outerHTML = '<div class="ph">Photo</div>'; };
+      if (img.complete && img.naturalWidth === 0) img.onerror();
     }, 50);
-    return `<div class="polaroid"><img id="${id}" src="${src}" alt=""><small>${caption || ""}</small></div>`;
+    return '<div class="polaroid"><img id="' + id + '" src="' + src + '" alt=""><small>' + (caption || "") + "</small></div>";
   };
 
   /* ---------- PIED DE PAGE ---------- */
   function footer() {
     const f = document.createElement("footer");
     f.className = "footer";
-    f.innerHTML = 'Fait avec 💗 et beaucoup de fleurs ✿<br>' +
-      '<button class="btn small alt" type="button" id="resetStickers">↺ Remettre les stickers à leur place</button>';
+    f.innerHTML = '<span class="tsuzuku">つづく</span>À suivre…<br>' +
+      '<button class="btn small alt" type="button" id="resetStickers">Remettre les décors en place</button>';
     body.appendChild(f);
     document.getElementById("resetStickers").addEventListener("click", () => {
       Object.keys(localStorage).filter(k => k.startsWith("pos:" + currentId + ":"))
@@ -210,6 +236,6 @@ const SITE_PAGES = [
 
   buildNav();
   petals();
-  sparkles();
+  dust();
   footer();
 })();
