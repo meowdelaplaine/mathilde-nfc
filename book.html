@@ -1,83 +1,212 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Book</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body data-page="book" data-fall="1,4,1,2">
+/* BOOK : suivi de lecture simple et sans pression
+   Seul le titre est obligatoire : tout le reste est facultatif.
+   Les données sont enregistrées sur l'appareil (localStorage). */
 
-  <nav id="nav"></nav>
+const KEY = "book-list-v1";
+const GOAL_KEY = "book-goal-v1";
 
-  <header class="hero" data-kanji="本">
-    <div class="speedlines"></div>
-    <p class="kicker">Épisode 03 · 第三話</p>
-    <h1 class="hero-title">Ma <em>bibliothèque</em></h1>
-    <p class="sub">Un titre suffit pour commencer. Le reste est facultatif.</p>
-  </header>
+const STATUS_LABEL = { todo: "À lire", reading: "En cours", done: "Lu" };
+const STATUS_NEXT  = { todo: "reading", reading: "done", done: "todo" };
+const STATUS_RANK  = { reading: 0, todo: 1, done: 2 };
+const OWN_LABEL = { physical: "Physique", digital: "Numérique", borrowed: "Emprunté", wish: "À acheter" };
+const OWN_NEXT  = { physical: "digital", digital: "borrowed", borrowed: "wish", wish: "physical" };
 
-  <main class="stage" id="stage">
-    <div class="wrap">
+let books = [];
+try { books = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+if (!Array.isArray(books)) books = [];
+let goal = parseInt(localStorage.getItem(GOAL_KEY), 10) || 0;
 
-      <section class="card">
-        <h2>Ajouter un livre</h2>
-        <form class="row book-form" id="addForm">
-          <input type="text" id="newTitle" placeholder="Titre (obligatoire)" maxlength="90" required>
-          <input type="text" id="newAuthor" placeholder="Auteur (facultatif)" maxlength="60">
-          <select id="newOwn" aria-label="Format">
-            <option value="physical">Physique</option>
-            <option value="digital">Numérique / Audio</option>
-            <option value="borrowed">Emprunté</option>
-            <option value="wish">À acheter</option>
-          </select>
-          <button class="btn" type="submit">Ajouter</button>
-        </form>
-      </section>
+let fStatus = "all", fOwn = "all", query = "";
 
-      <section class="card">
-        <h2>En un coup d'œil</h2>
-        <div class="stats" id="stats"></div>
-        <div class="goal-row">
-          <label for="goalInput">Objectif de l'année :</label>
-          <input type="number" id="goalInput" min="0" max="999" placeholder="0" style="width:90px">
-        </div>
-        <div class="progress"><i id="goalBar"></i></div>
-        <p class="center" id="goalTxt"></p>
-      </section>
+const $ = id => document.getElementById(id);
+const listEl = $("list"), emptyEl = $("noBook"), statsEl = $("stats");
 
-      <section class="card center">
-        <h2 style="justify-content:center">Que lire maintenant ?</h2>
-        <button class="btn" type="button" id="pick">Pioche-moi un livre</button>
-        <p class="pick" id="pickMsg"></p>
-      </section>
+function save() { try { localStorage.setItem(KEY, JSON.stringify(books)); } catch (e) {} }
 
-      <section class="card">
-        <h2>Ma bibliothèque</h2>
-        <input type="text" id="search" class="search" placeholder="Chercher un titre ou un auteur…">
+// Texte sans accents / majuscules / ponctuation (doublons et recherche)
+function norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
 
-        <div class="tabs" id="statusFilters">
-          <button type="button" data-f="all" class="on">Tous</button>
-          <button type="button" data-f="reading">En cours</button>
-          <button type="button" data-f="todo">À lire</button>
-          <button type="button" data-f="done">Lus</button>
-        </div>
-        <div class="tabs" id="ownFilters">
-          <button type="button" data-f="all" class="on">Tous formats</button>
-          <button type="button" data-f="physical">En physique</button>
-          <button type="button" data-f="notphys">Numérique</button>
-          <button type="button" data-f="wish">À acheter</button>
-        </div>
+/* ---------- STATS + OBJECTIF DOUX ---------- */
+function renderStats() {
+  const year = new Date().getFullYear();
+  const done = books.filter(b => b.status === "done");
+  const doneYear = done.filter(b => b.finished && new Date(b.finished).getFullYear() === year).length;
+  const items = [
+    [books.length, "livres"],
+    [done.length, "lus"],
+    [books.filter(b => b.status === "reading").length, "en cours"],
+    [books.filter(b => b.own === "physical").length, "en physique"],
+    [books.filter(b => b.own === "wish").length, "à acheter"]
+  ];
+  statsEl.innerHTML = items.map(([n, l]) => '<div class="stat"><b>' + n + "</b><span>" + l + "</span></div>").join("");
 
-        <p style="color:var(--muted);font-size:.9rem">Touche l'étiquette de statut ou de format pour la changer. Données enregistrées sur cet appareil.</p>
-        <ul class="book-list" id="list"></ul>
-        <p class="empty" id="noBook"></p>
-      </section>
+  const bar = $("goalBar"), txt = $("goalTxt");
+  if (goal > 0) {
+    bar.parentElement.style.display = "block";
+    bar.style.width = Math.min(100, doneYear / goal * 100) + "%";
+    txt.textContent = doneYear >= goal
+      ? "Objectif atteint : " + doneYear + " livre(s) lus en " + year + "."
+      : doneYear + " / " + goal + " livres lus en " + year + ", à ton rythme.";
+  } else {
+    bar.parentElement.style.display = "none";
+    txt.textContent = "Facultatif : fixe-toi un objectif doux pour " + year + ", ou laisse vide.";
+  }
+}
 
-    </div>
-  </main>
+/* ---------- LISTE ---------- */
+function matches(b) {
+  if (fStatus !== "all" && b.status !== fStatus) return false;
+  if (fOwn === "physical" && b.own !== "physical") return false;
+  if (fOwn === "notphys" && b.own === "physical") return false;
+  if (fOwn === "wish" && b.own !== "wish") return false;
+  if (query && !(norm(b.title) + " " + norm(b.author)).includes(query)) return false;
+  return true;
+}
 
-  <script src="common.js"></script>
-  <script src="book.js"></script>
-</body>
-</html>
+function render() {
+  renderStats();
+  listEl.innerHTML = "";
+  const shown = books.map((b, i) => ({ b, i })).filter(o => matches(o.b))
+    .sort((x, y) => STATUS_RANK[x.b.status] - STATUS_RANK[y.b.status]);
+  emptyEl.style.display = shown.length ? "none" : "block";
+  emptyEl.textContent = books.length ? "Aucun livre ne correspond à ce filtre."
+                                     : "Ta bibliothèque est vide : ajoute ton premier livre ci-dessus.";
+
+  shown.forEach(({ b, i }) => {
+    const li = document.createElement("li");
+    li.className = "book-item";
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const t = document.createElement("span");
+    t.className = "title"; t.textContent = b.title;
+    info.appendChild(t);
+    if (b.author) {
+      const a = document.createElement("span");
+      a.className = "author"; a.textContent = b.author;
+      info.appendChild(a);
+    }
+    if (b.status === "done" && b.finished) {
+      const d = document.createElement("span");
+      d.className = "date"; d.textContent = " · lu le " + new Date(b.finished).toLocaleDateString("fr-FR");
+      info.appendChild(d);
+    }
+
+    // statut (un clic = étape suivante)
+    const st = document.createElement("button");
+    st.type = "button"; st.className = "tag " + b.status; st.textContent = STATUS_LABEL[b.status];
+    st.title = "Changer le statut";
+    st.addEventListener("click", e => {
+      b.status = STATUS_NEXT[b.status];
+      b.finished = b.status === "done" ? (b.finished || new Date().toISOString()) : null;
+      if (b.status === "done") burst([8, 5, 1], 10, e.clientX, e.clientY);
+      save(); render();
+    });
+
+    // possession (un clic = format suivant)
+    const ow = document.createElement("button");
+    ow.type = "button"; ow.className = "tag " + b.own; ow.textContent = OWN_LABEL[b.own];
+    ow.title = "Changer : physique / numérique / emprunté / à acheter";
+    ow.addEventListener("click", () => { b.own = OWN_NEXT[b.own]; save(); render(); });
+
+    // étoiles (image emo5 ; facultatif, re-clic = effacer)
+    const stars = document.createElement("span");
+    stars.className = "stars";
+    for (let n = 1; n <= 5; n++) {
+      const s = document.createElement("button");
+      s.type = "button"; s.innerHTML = emoImg(5); s.setAttribute("aria-label", n + " étoile(s)");
+      if (n <= b.rating) s.className = "on";
+      s.addEventListener("click", () => { b.rating = (b.rating === n ? 0 : n); save(); render(); });
+      stars.appendChild(s);
+    }
+
+    const note = document.createElement("button");
+    note.type = "button"; note.className = "x"; note.textContent = "Note";
+    note.addEventListener("click", () => {
+      const v = prompt("Une petite note (facultatif) :", b.note || "");
+      if (v === null) return;
+      b.note = v.trim(); save(); render();
+    });
+
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "x"; del.textContent = "Supprimer";
+    del.addEventListener("click", () => {
+      if (confirm("Supprimer « " + b.title + " » ?")) { books.splice(i, 1); save(); render(); }
+    });
+
+    li.append(info, st, ow, stars, note, del);
+    if (b.note) {
+      const p = document.createElement("p");
+      p.className = "note"; p.textContent = b.note;
+      li.appendChild(p);
+    }
+    listEl.appendChild(li);
+  });
+}
+
+/* ---------- AJOUT (seul le titre est obligatoire) ---------- */
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("newTitle").value.trim();
+  if (!title) return;
+  const author = $("newAuthor").value.trim();
+  const own = $("newOwn").value;
+
+  // Détection de doublon : évite de racheter un livre déjà possédé
+  const dup = books.find(b => norm(b.title) === norm(title));
+  if (dup && !confirm("« " + dup.title + " » est déjà dans ta bibliothèque (" + OWN_LABEL[dup.own] + "). L'ajouter quand même ?")) return;
+
+  books.unshift({ title, author, own, status: "todo", rating: 0, note: "", finished: null });
+  $("newTitle").value = ""; $("newAuthor").value = "";
+  save(); render();
+  burst([8, 1], 8);
+});
+
+/* ---------- "QUE LIRE MAINTENANT ?" ---------- */
+$("pick").addEventListener("click", e => {
+  const todo = books.filter(b => b.status === "todo");
+  const phys = todo.filter(b => b.own === "physical");
+  const pool = phys.length ? phys : todo;
+  const out = $("pickMsg");
+  if (!pool.length) { out.textContent = "Ta pile à lire est vide : ajoute un livre ou profite d'une pause."; return; }
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  out.textContent = "Et si tu lisais « " + b.title + " » ?" + (phys.length ? " Tu l'as en physique." : "");
+  burst([8, 1, 5], 10, e.clientX, e.clientY);
+});
+
+/* ---------- OBJECTIF DOUX ---------- */
+$("goalInput").value = goal || "";
+$("goalInput").addEventListener("input", () => {
+  goal = Math.max(0, Math.min(999, parseInt($("goalInput").value, 10) || 0));
+  try { localStorage.setItem(GOAL_KEY, goal); } catch (e) {}
+  renderStats();
+});
+
+/* ---------- FILTRES + RECHERCHE ---------- */
+function wire(groupId, setter) {
+  document.querySelectorAll("#" + groupId + " button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#" + groupId + " button").forEach(x => x.classList.remove("on"));
+      b.classList.add("on");
+      setter(b.dataset.f);
+      render();
+    });
+  });
+}
+wire("statusFilters", v => fStatus = v);
+wire("ownFilters", v => fOwn = v);
+$("search").addEventListener("input", e => { query = norm(e.target.value); render(); });
+
+render();
+
+spawnStickers([
+  { e: 8,  x: 3,  y: 8,  s: 54 },
+  { e: 1,  x: 87, y: 10, s: 54 },
+  { e: 4,  x: 5,  y: 45, s: 46 },
+  { e: 17, x: 88, y: 50, s: 50 },
+  { e: 7,  x: 4,  y: 80, s: 48 },
+  { e: 2,  x: 87, y: 85, s: 54 }
+]);
