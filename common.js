@@ -9,6 +9,9 @@
 const EMO_DIR = "images/";
 const EMO_EXT = "png";
 
+/* Taille des décors : multiplie le "s:" de tous les spawnStickers (augmente pour des images plus grandes) */
+const STICKER_SCALE = 1.8;
+
 /* ----------------------------------------------------------
    LISTE DES ONGLETS
    icon: numéro de l'image affichée dans le menu
@@ -28,31 +31,40 @@ const SITE_PAGES = [
 
 /* ----------------------------------------------------------
    RÉGLAGES DES INTERACTIONS (numéros = emoN)
+   La page d'accueil affiche 4 personnages maximum à la fois (2 à gauche, 2 à droite),
+   par « scènes » (voir SCENES dans index.js). Les personnages qui interagissent
+   ensemble sont toujours dans la même scène.
    ---------------------------------------------------------- */
 const FX = {
   /* toucher 3 fois (au total) un de ces personnages -> emo2 (volley) te vole en pleine figure */
   volleyTaps: [51, 52, 54, 55, 56, 57, 59],
   volleyNeeded: 3,
 
-  /* trop bouger ces personnages -> emo50 (shuriken) te vole en pleine figure.
+  /* trop bouger ces personnages -> emo50 (shuriken) te vole en pleine figure
      shurikenDistance = distance totale (en pixels) avant le lancer */
   shurikenSet: [45, 46, 47, 48, 49],
-  shurikenDistance: 1200,
+  shurikenDistance: 1000,
 
   /* faire se toucher emo28 et emo31 -> emo26 et emo30 apparaissent puis disparaissent */
   meet: [28, 31],
   meetShow: [26, 30],
 
-  /* visiteurs surprise : apparaissent avec leur effet (bouton « Réveiller les personnages »)
-     et disparaissent quand on touche 3 fois le personnage "killer" */
+  /* visiteurs surprise : arrivent avec leur effet et disparaissent quand on touche 3 fois leur "killer"
+     fx : "water" = larmes, "slime" = gel vert, "hearts" = coeurs (emo1) */
   killNeeded: 3,
-  intruders: [
-    { id: 42, killer: 44, fx: "water",  slot: 0, hint: "Un pilier pleure à chaudes larmes… Touche Rengoku 3 fois pour le consoler." },
-    { id: 43, killer: 34, fx: "slime",  slot: 1, hint: "Quelqu'un est englué dans du gel vert ! Touche l'autre Inosuke 3 fois pour le libérer." },
-    { id: 60, killer: 61, fx: "hearts", slot: 2, hint: "Une grande fan de Bokuto est arrivée, des cœurs plein les yeux ! Touche Bokuto 3 fois." },
-    { id: 62, killer: 53, fx: "hearts", slot: 3, hint: "Maureen a débarqué avec plein de cœurs ! Touche Kuro 3 fois pour la calmer." }
-  ],
-  slots: [{ x: 2, y: 80 }, { x: 27, y: 80 }, { x: 51, y: 80 }, { x: 75, y: 80 }]
+  intruders: {
+    42: { killer: 44, fx: "water" },
+    43: { killer: 34, fx: "slime" },
+    60: { killer: 61, fx: "hearts" },
+    62: { killer: 53, fx: "hearts" }
+  },
+
+  charSize: 150,       // taille des personnages de la page d'accueil (en pixels)
+  idleMs: 25000,       // la scène change toute seule après ce délai sans toucher un personnage
+  afterDoneMs: 5000,   // délai avant de changer de scène une fois la surprise terminée
+
+  /* emplacements sur les côtés : L = gauche, R = droite, y = hauteur en % de la page */
+  slots: [{ side: "L", y: 4 }, { side: "R", y: 4 }, { side: "L", y: 52 }, { side: "R", y: 52 }]
 };
 
 function emoSrc(n) { return EMO_DIR + "emo" + n + "." + EMO_EXT; }
@@ -74,7 +86,9 @@ function emoMissing(img, n) {
   "use strict";
   const body = document.body;
   const currentId = body.dataset.page;
-  const fxState = { volley: 0, dist: 0, meetArmed: true, present: {} };
+  const fxState = { volley: 0, dist: 0, meetArmed: true, present: {}, dragging: 0 };
+  let fxDone = function () {};   // remplacés par le moteur de scènes (runScenes)
+  let fxBump = function () {};
 
   function shake(ms) {
     body.classList.add("shake");
@@ -123,16 +137,15 @@ function emoMissing(img, n) {
     window.lockedClick();
   });
 
-  /* ---------- PÉTALES QUI TOMBENT (data-fall="12,13,16" = numéros d'images) ---------- */
+  /* ---------- FLOCONS QUI TOMBENT : uniquement sur la page Noël (flocons = emo7) ---------- */
   function petals() {
-    const ids = (body.dataset.fall || "12,13,16").split(",").map(s => parseInt(s, 10)).filter(n => n > 0);
-    if (!ids.length) return;
-    const count = window.innerWidth < 600 ? 8 : 14;
+    if (currentId !== "noel2026") return;
+    const count = window.innerWidth < 600 ? 12 : 22;
     for (let i = 0; i < count; i++) {
       const p = document.createElement("div");
       p.className = "petal";
-      p.innerHTML = emoImg(ids[Math.floor(Math.random() * ids.length)], "", true);
-      p.firstChild.style.width = 20 + Math.random() * 18 + "px";
+      p.innerHTML = emoImg(7, "", true);
+      p.firstChild.style.width = 28 + Math.random() * 28 + "px";
       p.style.left = Math.random() * 100 + "vw";
       p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
       p.style.animationDuration = 10 + Math.random() * 10 + "s";
@@ -168,7 +181,7 @@ function emoMissing(img, n) {
       const el = document.createElement("span");
       el.className = "pop";
       el.innerHTML = emoImg(ids[Math.floor(Math.random() * ids.length)], "", true);
-      el.firstChild.style.width = 20 + Math.random() * 18 + "px";
+      el.firstChild.style.width = 30 + Math.random() * 26 + "px";
       el.style.left = x + "px";
       el.style.top = y + "px";
       const a = Math.random() * Math.PI * 2;
@@ -203,8 +216,8 @@ function emoMissing(img, n) {
       const b = document.createElement("span");
       b.className = "balloon";
       b.innerHTML = emoImg(20, "", true);
-      b.style.left = 2 + Math.random() * 88 + "vw";
-      b.style.width = 54 + Math.random() * 36 + "px";
+      b.style.left = 2 + Math.random() * 84 + "vw";
+      b.style.width = 90 + Math.random() * 50 + "px";
       b.style.setProperty("--sw", (Math.random() * 60 - 30) + "px");
       b.style.animationDuration = 7 + Math.random() * 5 + "s";
       b.style.animationDelay = i * 0.3 + "s";
@@ -270,7 +283,7 @@ function emoMissing(img, n) {
       p.className = "meet-pop";
       p.innerHTML = emoImg(n, "", true);
       box.appendChild(p);
-      const w = p.offsetWidth || 88;
+      const w = p.offsetWidth || 120;
       const left = Math.max(0, Math.min(mx + (i === 0 ? -w - 6 : 6), box.clientWidth - w));
       p.style.left = left + "px";
       p.style.top = Math.max(0, my - w * 1.05) + "px";
@@ -278,6 +291,7 @@ function emoMissing(img, n) {
     });
     const r = a.getBoundingClientRect();
     window.burst([1, 23], 6, r.left + r.width / 2, r.top);
+    fxDone();
   }
 
   /* un personnage est touché (sans être déplacé) */
@@ -288,14 +302,16 @@ function emoMissing(img, n) {
       if (fxState.volley >= FX.volleyNeeded) {
         fxState.volley = 0;
         window.hitScreen(2, "ball");
+        fxDone();
       }
     }
-    FX.intruders.forEach(d => {
-      const p = fxState.present[d.id];
-      if (d.killer !== n || !p) return;
+    Object.keys(fxState.present).forEach(id => {
+      const cfg = FX.intruders[id];
+      const p = fxState.present[id];
+      if (!cfg || !p || cfg.killer !== n) return;
       p.taps++;
       showTapCount(el, p.taps + "/" + FX.killNeeded);
-      if (p.taps >= FX.killNeeded) removeIntruder(d);
+      if (p.taps >= FX.killNeeded) removeIntruder(id);
     });
   }
 
@@ -306,6 +322,7 @@ function emoMissing(img, n) {
       if (fxState.dist >= FX.shurikenDistance) {
         fxState.dist = 0;
         window.hitScreen(50, "stick");
+        fxDone();
       }
     }
   }
@@ -322,16 +339,25 @@ function emoMissing(img, n) {
     setTimeout(() => t.remove(), 950);
   }
 
-  function spawnIntruder(d, pg) {
-    const slot = FX.slots[d.slot] || FX.slots[0];
+  /* place un élément sur le côté gauche (L) ou droit (R) de la page */
+  function placeSlot(el, slot, box) {
+    const w = el.offsetWidth || 100;
+    const edge = window.innerWidth < 600 ? -6 : 10;
+    const left = slot.side === "L" ? edge : box.clientWidth - w - edge;
+    el.style.left = (left / box.clientWidth * 100) + "%";
+    el.style.top = slot.y + "%";
+  }
+
+  /* visiteur surprise (emo42, 43, 60, 62) : arrive avec son effet, non déplaçable */
+  function spawnIntruder(id, slot, box) {
+    const cfg = FX.intruders[id];
     const el = document.createElement("div");
     el.className = "intruder";
-    el.style.left = slot.x + "%";
-    el.style.top = slot.y + "%";
+    el.style.setProperty("--s", FX.charSize + "px");
     const timers = [];
 
-    if (d.fx === "water") {
-      el.innerHTML = '<div class="puddle"></div>' + emoImg(d.id, "", true);
+    if (cfg.fx === "water") {
+      el.innerHTML = '<div class="puddle"></div>' + emoImg(id, "", true);
       timers.push(setInterval(() => {
         const t = document.createElement("i");
         t.className = "tear";
@@ -339,50 +365,45 @@ function emoMissing(img, n) {
         el.appendChild(t);
         t.addEventListener("animationend", () => t.remove());
       }, 260));
-    } else if (d.fx === "slime") {
-      el.innerHTML = '<div class="slime-blob"></div>' + emoImg(d.id, "", true) +
+    } else if (cfg.fx === "slime") {
+      el.innerHTML = '<div class="slime-blob"></div>' + emoImg(id, "", true) +
         '<div class="slime-cap">' +
-        '<i style="left:8%;--h:46px;--d:2.2s"></i><i style="left:30%;--h:30px;--d:1.8s"></i>' +
-        '<i style="left:52%;--h:56px;--d:2.6s"></i><i style="left:74%;--h:34px;--d:2s"></i></div>';
+        '<i style="left:8%;--h:56px;--d:2.2s"></i><i style="left:30%;--h:36px;--d:1.8s"></i>' +
+        '<i style="left:52%;--h:66px;--d:2.6s"></i><i style="left:74%;--h:42px;--d:2s"></i></div>';
     } else {
-      el.innerHTML = emoImg(d.id, "", true);
+      el.innerHTML = emoImg(id, "", true);
       timers.push(setInterval(() => {
         const h = document.createElement("span");
         h.className = "fx-heart";
         h.style.left = 10 + Math.random() * 75 + "%";
         h.style.animationDuration = 1.6 + Math.random() * 1.2 + "s";
-        h.innerHTML = emoImg(Math.random() < 0.5 ? 1 : 23, "", true);
-        h.firstChild.style.width = 16 + Math.random() * 14 + "px";
+        h.innerHTML = emoImg(1, "", true);
+        h.firstChild.style.width = 26 + Math.random() * 20 + "px";
         el.appendChild(h);
         h.addEventListener("animationend", () => h.remove());
       }, 420));
     }
-    pg.appendChild(el);
-    fxState.present[d.id] = { el, timers, taps: 0 };
-    fxHint(d.hint);
+    box.appendChild(el);
+    placeSlot(el, slot, box);
+    fxState.present[id] = { el: el, timers: timers, taps: 0 };
   }
 
-  function removeIntruder(d) {
-    const p = fxState.present[d.id];
+  function removeIntruder(id, silent) {
+    const p = fxState.present[id];
     if (!p) return;
     p.timers.forEach(clearInterval);
     p.el.classList.add("leaving");
-    const r = p.el.getBoundingClientRect();
-    window.burst([25, 1, 23], 12, r.left + r.width / 2, r.top + r.height / 2);
+    if (!silent) {
+      const r = p.el.getBoundingClientRect();
+      window.burst([25, 1], 12, r.left + r.width / 2, r.top + r.height / 2);
+    }
     setTimeout(() => p.el.remove(), 450);
-    delete fxState.present[d.id];
-    fxHint(Object.keys(fxState.present).length ? "Un de moins ! Il en reste…" : "Ouf, le calme est revenu.");
+    delete fxState.present[id];
+    if (!silent) {
+      fxHint("Ouf, le calme est revenu.");
+      fxDone();
+    }
   }
-
-  /* bouton « Réveiller les personnages » : fait venir un visiteur surprise */
-  window.fxSurprise = function () {
-    const pg = document.getElementById("playground");
-    if (!pg) return false;
-    const free = FX.intruders.filter(d => !fxState.present[d.id]);
-    if (!free.length) { fxHint("Tout le monde est déjà là !"); return false; }
-    spawnIntruder(free[Math.floor(Math.random() * free.length)], pg);
-    return true;
-  };
 
   /* ---------- DÉPLACEMENT (souris + tactile) ---------- */
   let zTop = 30;
@@ -391,6 +412,8 @@ function emoMissing(img, n) {
     let sx, sy, sl, st, lx, ly, moved = 0, active = false;
     el.addEventListener("pointerdown", e => {
       active = true; moved = 0;
+      fxState.dragging++;
+      fxBump();
       el.setPointerCapture(e.pointerId);
       sx = lx = e.clientX; sy = ly = e.clientY;
       sl = el.offsetLeft; st = el.offsetTop;
@@ -412,6 +435,7 @@ function emoMissing(img, n) {
     const end = ok => {
       if (!active) return;
       active = false;
+      fxState.dragging = Math.max(0, fxState.dragging - 1);
       el.classList.remove("dragging");
       const p = el.offsetParent || document.body;
       el.style.left = (el.offsetLeft / p.clientWidth * 100) + "%";
@@ -425,9 +449,30 @@ function emoMissing(img, n) {
   }
   window.makeDraggable = makeDraggable;
 
+  /* crée un décor déplaçable (key = clé de sauvegarde de la position, ou null) */
+  function createSticker(box, it, key) {
+    let saved = null;
+    if (key) { try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {} }
+    const el = document.createElement("div");
+    el.className = "sticker";
+    if (it.e) el.dataset.e = it.e;
+    el.innerHTML = it.html ? it.html : emoImg(it.e, "", true);
+    el.style.setProperty("--s", ((it.raw ? 1 : STICKER_SCALE) * (it.s || 54)) + "px");
+    if (saved) { el.style.left = saved.l; el.style.top = saved.t; }
+    else {
+      if (it.x != null) el.style.left = it.x + "%";
+      if (it.y != null) el.style.top = it.y + "%";
+    }
+    box.appendChild(el);
+    makeDraggable(el, key ? (l, t) => {
+      try { localStorage.setItem(key, JSON.stringify({ l: l, t: t })); } catch (e) {}
+    } : null);
+    return el;
+  }
+
   /* ----------------------------------------------------------
      spawnStickers([...], "idDuConteneur") : décors déplaçables
-       { e: 12, x: 5, y: 20, s: 54 }  e = numéro d'image (emoN), x/y = position en %, s = largeur en px
+       { e: 12, x: 5, y: 20, s: 54 }  e = numéro d'image (emoN), x/y = position en %, s = largeur de base en px
        { html: polaroid("images/photo1.jpg", "Légende"), x: 5, y: 20 }  pour une photo
      Sans 2e argument, les images sont placées dans toute la page (#stage).
      ---------------------------------------------------------- */
@@ -436,21 +481,88 @@ function emoMissing(img, n) {
     const box = document.getElementById(cid);
     if (!box) return;
     list.forEach((it, i) => {
-      const key = "pos2:" + currentId + ":" + cid + ":" + i + ":" + (it.e || "p");
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
-      const el = document.createElement("div");
-      el.className = "sticker";
-      if (it.e) el.dataset.e = it.e;
-      el.innerHTML = it.html ? it.html : emoImg(it.e, "", true);
-      el.style.setProperty("--s", (it.s || 54) + "px");
-      el.style.left = saved ? saved.l : it.x + "%";
-      el.style.top = saved ? saved.t : it.y + "%";
-      box.appendChild(el);
-      makeDraggable(el, (l, t) => {
-        try { localStorage.setItem(key, JSON.stringify({ l, t })); } catch (e) {}
-      });
+      createSticker(box, it, "pos3:" + currentId + ":" + cid + ":" + i + ":" + (it.e || "p"));
     });
+  };
+
+  /* ----------------------------------------------------------
+     runScenes(SCENES) : page d'accueil. Affiche 4 personnages maximum sur les côtés,
+     scène après scène. Une scène = { chars: [ids], hint: "texte" }
+     ou { pick: [ids], n: 4, hint: "texte" } (n personnages tirés au hasard dans la liste).
+     ---------------------------------------------------------- */
+  window.runScenes = function (scenes, boxId) {
+    const box = document.getElementById(boxId || "stage");
+    if (!box || !scenes.length) return;
+    let order = [], pos = -1, last = -1, timer = null, spawnT = null;
+    const els = [];
+
+    function shuffle(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function clear() {
+      clearTimeout(spawnT);
+      Object.keys(fxState.present).forEach(id => removeIntruder(id, true));
+      els.splice(0).forEach(el => {
+        el.removeAttribute("data-e");
+        el.classList.add("scene-out");
+        setTimeout(() => el.remove(), 380);
+      });
+      box.querySelectorAll(".meet-pop,.tapcount").forEach(n => n.remove());
+      fxState.volley = 0; fxState.dist = 0; fxState.meetArmed = true; fxState.dragging = 0;
+    }
+
+    function spawn(i) {
+      const sc = scenes[i];
+      const ids = sc.chars ? sc.chars.slice(0, 4) : shuffle(sc.pick).slice(0, Math.min(4, sc.n || 4));
+      ids.forEach((id, k) => {
+        const slot = FX.slots[k];
+        if (FX.intruders[id]) { spawnIntruder(id, slot, box); }
+        else {
+          const el = createSticker(box, { e: id, s: FX.charSize, raw: true }, null);
+          el.classList.add("scene-char");
+          placeSlot(el, slot, box);
+          els.push(el);
+        }
+      });
+      fxHint(sc.hint || "");
+      fxBump();
+    }
+
+    function show(i, instant) {
+      last = i;
+      clear();
+      fxHint("");
+      if (instant) spawn(i); else spawnT = setTimeout(() => spawn(i), 400);
+    }
+
+    function pick() {
+      pos++;
+      if (pos >= order.length) { order = shuffle(scenes.map((_, i) => i)); pos = 0; }
+      return order[pos];
+    }
+
+    function next(instant) {
+      clearTimeout(timer);
+      if (fxState.dragging > 0) { timer = setTimeout(next, 3000); return; }
+      let i = pick();
+      if (i === last && scenes.length > 1) i = pick();   // jamais deux fois la même scène de suite
+      show(i, instant === true);
+    }
+
+    fxBump = function () { clearTimeout(timer); timer = setTimeout(next, FX.idleMs); };
+    fxDone = function () { clearTimeout(timer); timer = setTimeout(next, FX.afterDoneMs); };
+
+    const more = document.getElementById("moreChars");
+    if (more) more.addEventListener("click", () => next());
+    window.fxScenes = { show: i => show(i), next: next };
+
+    next(true);
   };
 
   /* Photo encadrée (cadre "Photo" si l'image n'existe pas encore) */
@@ -473,7 +585,7 @@ function emoMissing(img, n) {
       '<button class="btn small alt" type="button" id="resetStickers">Remettre les décors en place</button>';
     body.appendChild(f);
     document.getElementById("resetStickers").addEventListener("click", () => {
-      Object.keys(localStorage).filter(k => k.startsWith("pos2:" + currentId + ":"))
+      Object.keys(localStorage).filter(k => k.startsWith("pos3:" + currentId + ":"))
         .forEach(k => localStorage.removeItem(k));
       location.reload();
     });
