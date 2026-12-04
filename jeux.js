@@ -1,4 +1,5 @@
-/* JEUX : Memory, Pétales, Quiz anime */
+/* JEUX : Memory, Pétales, Quiz anime
+   Un record ou un sans-faute fait apparaître le Roi du terrain (emo58). */
 
 // ---------- Onglets internes ----------
 document.querySelectorAll("#gameTabs button").forEach(b => {
@@ -13,9 +14,11 @@ document.querySelectorAll("#gameTabs button").forEach(b => {
 
 function getNum(key) { const v = parseInt(localStorage.getItem(key), 10); return isNaN(v) ? null : v; }
 function setNum(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
+function king(text) { popBanner(58, text); }
 
-/* ============ 1) MEMORY (images emo1 à emo8) ============ */
-const IMAGES = [1, 2, 3, 4, 5, 6, 7, 8];
+/* ============ 1) MEMORY : 8 paires (numéros emoN) ============ */
+// tanjiro, maomao, rengoku, naruto, bokuto, papillon, fleur de cerisier, livre
+const IMAGES = [8, 28, 44, 45, 61, 22, 12, 4];
 const BACK = "花";
 const board = document.getElementById("memBoard");
 const movesEl = document.getElementById("moves");
@@ -55,8 +58,12 @@ function flip(c) {
     if (found === IMAGES.length) {
       memMsg.textContent = "Bravo, terminé en " + moves + " coups.";
       const b = getNum("memory-best");
-      if (b == null || moves < b) { setNum("memory-best", moves); showBestMem(); memMsg.textContent += " Nouveau record."; }
-      burst([1, 2, 5, 6], 24);
+      if (b == null || moves < b) {
+        setNum("memory-best", moves); showBestMem();
+        memMsg.textContent += " Nouveau record.";
+        king("Roi du terrain !");
+      }
+      burst([1, 23, 25, 12], 24);
     }
   } else {
     lock = true;
@@ -70,7 +77,8 @@ function flip(c) {
 document.getElementById("memReset").addEventListener("click", newMemory);
 newMemory();
 
-/* ============ 2) PÉTALES (images emo1, emo2, emo3 + étoile emo5) ============ */
+/* ============ 2) PÉTALES : fleurs (12, 13, 14) et feuilles (15, 16), étoile = emo25 ============ */
+const FALLING = [12, 13, 14, 15, 16];
 const arena = document.getElementById("arena");
 const scoreEl = document.getElementById("score");
 const timeEl = document.getElementById("time");
@@ -84,14 +92,14 @@ function spawnDrop() {
   d.type = "button";
   d.className = "drop";
   const rare = Math.random() < 0.12;            // 12 % de chances d'avoir l'étoile bonus
-  d.innerHTML = emoImg(rare ? 5 : [1, 2, 3][Math.floor(Math.random() * 3)]);
-  d.style.left = Math.random() * Math.max(10, arena.clientWidth - 50) + "px";
+  d.innerHTML = emoImg(rare ? 25 : FALLING[Math.floor(Math.random() * FALLING.length)]);
+  d.style.left = Math.random() * Math.max(10, arena.clientWidth - 56) + "px";
   d.style.animationDuration = (2.6 + Math.random() * 2) + "s";
   d.addEventListener("pointerdown", e => {
     if (!running) return;
     score += rare ? 3 : 1;
     scoreEl.textContent = score;
-    burst([5], 3, e.clientX, e.clientY);
+    burst([25], 3, e.clientX, e.clientY);
     d.remove();
   });
   d.addEventListener("animationend", () => d.remove());
@@ -115,8 +123,12 @@ function startCatch() {
       stopCatch();
       catchMsg.textContent = "Temps écoulé : " + score + " points.";
       const b = getNum("catch-best") || 0;
-      if (score > b) { setNum("catch-best", score); bestCatchEl.textContent = score; catchMsg.textContent += " Nouveau record."; }
-      burst([1, 2, 5], 22);
+      if (score > b) {
+        setNum("catch-best", score); bestCatchEl.textContent = score;
+        catchMsg.textContent += " Nouveau record.";
+        if (score > 0) king("Roi du terrain !");
+      }
+      burst([12, 13, 25], 22);
     }
   }, 1000);
 }
@@ -142,8 +154,10 @@ function showQuestion() {
   if (qi >= QUIZ.length) {
     qEl.textContent = "Quiz terminé.";
     optsEl.innerHTML = "";
-    quizMsg.textContent = "Score : " + qScore + " / " + QUIZ.length + (qScore === QUIZ.length ? ", sans faute." : ".");
-    burst([1, 5, 12], 20);
+    const perfect = qScore === QUIZ.length;
+    quizMsg.textContent = "Score : " + qScore + " / " + QUIZ.length + (perfect ? ", sans faute." : ".");
+    burst([1, 25, 12], 20);
+    if (perfect) king("Sans faute !");
     return;
   }
   const cur = QUIZ[qi];
@@ -168,10 +182,10 @@ document.getElementById("quizReset").addEventListener("click", () => { qi = 0; q
 showQuestion();
 
 spawnStickers([
-  { e: 18, x: 3,  y: 8,  s: 50 },
-  { e: 1,  x: 87, y: 6,  s: 54 },
-  { e: 7,  x: 5,  y: 55, s: 48 },
-  { e: 12, x: 88, y: 60, s: 46 },
-  { e: 5,  x: 6,  y: 90, s: 40 },
-  { e: 4,  x: 86, y: 92, s: 52 }
+  { e: 3,  x: 2,  y: 8,  s: 56 },
+  { e: 38, x: 87, y: 6,  s: 56 },
+  { e: 39, x: 3,  y: 50, s: 56 },
+  { e: 41, x: 87, y: 58, s: 56 },
+  { e: 9,  x: 3,  y: 86, s: 56 },
+  { e: 14, x: 88, y: 90, s: 48 }
 ]);
