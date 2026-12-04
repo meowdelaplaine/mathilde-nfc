@@ -6,7 +6,7 @@
   <title>Jardin d'encre</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="accueil" data-fall="1,2,1,3,4">
+<body data-page="accueil" data-fall="12,13,16,22,15">
 
   <nav id="nav"></nav>
 
@@ -19,13 +19,23 @@
 
   <main class="stage" id="stage">
     <div class="wrap">
-      <div class="bubble" id="welcome">Tap the bubble</div>
+      <div class="bubble" id="welcome">Touche cette bulle pour un mot du jour.</div>
 
       <h2 class="section-title">Les épisodes</h2>
       <div class="grid" id="cards"></div>
 
-      <p class="center" style="margin-top:30px;color:var(--muted)">
-        Les décors peuvent être déplacés. Double-clic pour une pluie de pétales!
+      <section class="card" style="margin-top:34px">
+        <h2>Le coin des personnages</h2>
+        <p style="color:var(--muted);margin-top:0">Déplace-les, touche-les, fais-les se rencontrer… et vois ce qui se passe.</p>
+        <div class="center">
+          <button class="btn" type="button" id="surprise">Réveiller les personnages</button>
+        </div>
+        <p class="fx-hint" id="fxHint">Que se passera-t-il si Maomao et Jinshi se rencontrent ?</p>
+        <div class="playground" id="playground"></div>
+      </section>
+
+      <p class="center" style="margin-top:20px;color:var(--muted)">
+        Tous les décors peuvent être déplacés. Double-clic pour une pluie de pétales.
       </p>
     </div>
   </main>
