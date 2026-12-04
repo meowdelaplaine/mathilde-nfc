@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💪 Motivation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="motivation" data-fall="🌸,🌷,💖,✨">
+
+  <nav id="nav"></nav>
+
+  <header class="hero">
+    <div class="speedlines"></div>
+    <p class="kicker">✿ BOOST ✿</p>
+    <h1 class="manga-title">Motivation</h1>
+    <p class="sub">Quand ça va moins bien, reviens ici 💖</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="wrap">
+
+      <div class="bubble" id="quote">Clique sur le bouton pour recevoir un message ✨</div>
+      <div class="center" style="margin-bottom:26px">
+        <button class="btn" type="button" id="newQuote">🌸 Nouveau message</button>
+        <button class="btn alt" type="button" id="favBtn">💖 Garder en favori</button>
+      </div>
+
+      <section class="card">
+        <h2>🎴 Mes affirmations (touche une carte)</h2>
+        <div class="flip-grid" id="affirmations"></div>
+      </section>
+
+      <section class="card">
+        <h2>💖 Mes messages favoris</h2>
+        <ul class="fav-list" id="favs"></ul>
+        <p id="noFav" class="empty">Aucun favori pour l'instant.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="motivation.js"></script>
+</body>
+</html>
