@@ -3,39 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>💪 Motivation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <title>Motivation</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="motivation" data-fall="🌸,🌷,💖,✨">
+<body data-page="motivation" data-fall="1,2,1,4">
 
   <nav id="nav"></nav>
 
-  <header class="hero">
+  <header class="hero" data-kanji="光">
     <div class="speedlines"></div>
-    <p class="kicker">✿ BOOST ✿</p>
-    <h1 class="manga-title">Motivation</h1>
-    <p class="sub">Quand ça va moins bien, reviens ici 💖</p>
+    <p class="kicker">Épisode 02 · 第二話</p>
+    <h1 class="hero-title">Un peu de <em>lumière</em></h1>
+    <p class="sub">Pour les jours où il faut un petit coup de pouce.</p>
   </header>
 
   <main class="stage" id="stage">
     <div class="wrap">
 
-      <div class="bubble" id="quote">Clique sur le bouton pour recevoir un message ✨</div>
-      <div class="center" style="margin-bottom:26px">
-        <button class="btn" type="button" id="newQuote">🌸 Nouveau message</button>
-        <button class="btn alt" type="button" id="favBtn">💖 Garder en favori</button>
+      <div class="bubble" id="quote">Un message t'attend.</div>
+      <div class="center" style="margin-bottom:30px">
+        <button class="btn" type="button" id="newQuote">Nouveau message</button>
+        <button class="btn alt" type="button" id="favBtn">Garder en favori</button>
       </div>
 
       <section class="card">
-        <h2>🎴 Mes affirmations (touche une carte)</h2>
+        <h2>Affirmations</h2>
+        <p style="color:var(--muted)">Touche une carte pour la retourner!</p>
         <div class="flip-grid" id="affirmations"></div>
       </section>
 
       <section class="card">
-        <h2>💖 Mes messages favoris</h2>
+        <h2>Mes favoris</h2>
         <ul class="fav-list" id="favs"></ul>
         <p id="noFav" class="empty">Aucun favori pour l'instant.</p>
       </section>
