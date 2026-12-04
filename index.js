@@ -1,16 +1,28 @@
+/* 🌸 ACCUEIL */
+
+// Cartes vers les onglets (générées depuis la liste dans common.js)
 const cards = document.getElementById("cards");
 cards.innerHTML = SITE_PAGES
   .filter(p => p.id !== "accueil" && (!p.archived || p.fixed))
-  .map(p => `
+  .map(p => p.locked
+    ? `
+    <a class="page-card locked" href="#" data-locked="1" aria-disabled="true">
+      <span class="big">🔒</span>
+      <h3>${p.label}</h3>
+      <p>Bientôt disponible…</p>
+      <span class="badge">🔒 Verrouillé</span>
+    </a>`
+    : `
     <a class="page-card" href="${p.file}">
       <span class="big">${p.emoji}</span>
       <h3>${p.label}</h3>
       <p>${p.desc}</p>
     </a>`).join("");
 
+// Bulle de BD : petits mots doux
 const mots = [
   "Tu as le droit de briller aujourd'hui ✨",
-  "Un petit thé, un épisode, et ça repart 🍵",
+  "Un petit thé, un chapitre, et ça repart 🍵",
   "Tu es plus forte que tu ne le crois 💪",
   "Les fleurs aussi ont besoin de temps pour éclore 🌷",
   "Aujourd'hui, c'est toi l'héroïne du chapitre 🎀",
