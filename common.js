@@ -1,11 +1,19 @@
+/* ==========================================================
+   🌸 SCRIPT COMMUN (chargé par toutes les pages)
+   ========================================================== */
+
+/* ⚙️ LISTE DES ONGLETS
+   archived: true  → l'onglet quitte le menu et va dans « Archives »
+   locked: true    → l'onglet est verrouillé (clic = chaînes + secousse)
+   Pour DÉBLOQUER l'anniversaire : mets locked: false (ou supprime locked: true) */
 const SITE_PAGES = [
-  { id: "accueil",    file: "index.html",          label: "Accueil",         emoji: "🌸", desc: "Le point de départ de ton petit univers.", archived: false },
-  { id: "motivation", file: "motivation.html",     label: "Motivation",      emoji: "💪", desc: "Des mots doux et des boosts d'énergie.",    archived: false },
-  { id: "anime",      file: "anime.html",          label: "Liste d'anime",   emoji: "🎀", desc: "Ce que tu regardes, veux voir, as adoré.",  archived: false },
-  { id: "jeux",       file: "jeux.html",           label: "Jeux",            emoji: "🎮", desc: "Memory, pétales à attraper, quiz manga.",   archived: false },
-  { id: "anniv26",    file: "anniversaire26.html", label: "Anniversaire 26", emoji: "🎂", desc: "Une page rien que pour la fête !",          archived: false },
-  { id: "noel2026",   file: "noel2026.html",       label: "Noël 2026",       emoji: "🎄", desc: "Calendrier de l'avent et magie de Noël.",   archived: false },
-  { id: "archives",   file: "archives.html",       label: "Archives",        emoji: "📚", desc: "Tous les souvenirs à revisiter.",           archived: false, fixed: true }
+  { id: "accueil",    file: "index.html",          label: "Accueil",         emoji: "🌸", desc: "Le point de départ de ton petit univers.",        archived: false },
+  { id: "motivation", file: "motivation.html",     label: "Motivation",      emoji: "💪", desc: "Des mots doux et des boosts d'énergie.",           archived: false },
+  { id: "book",       file: "book.html",           label: "Book",            emoji: "📖", desc: "Ta bibliothèque : lus, à lire, en physique ou non.", archived: false },
+  { id: "jeux",       file: "jeux.html",           label: "Jeux",            emoji: "🎮", desc: "Memory, pétales à attraper, quiz manga.",          archived: false },
+  { id: "anniv26",    file: "anniversaire26.html", label: "Anniversaire 26", emoji: "🎂", desc: "Une page rien que pour la fête !",                 archived: false, locked: true },
+  { id: "noel2026",   file: "noel2026.html",       label: "Noël 2026",       emoji: "🎄", desc: "Calendrier de l'avent et magie de Noël.",          archived: false },
+  { id: "archives",   file: "archives.html",       label: "Archives",        emoji: "📚", desc: "Tous les souvenirs à revisiter.",                  archived: false, fixed: true }
 ];
 
 (function () {
@@ -13,16 +21,56 @@ const SITE_PAGES = [
   const body = document.body;
   const currentId = body.dataset.page;
 
+  /* ---------- MENU ---------- */
   function buildNav() {
     const nav = document.getElementById("nav");
     if (!nav) return;
     nav.className = "nav";
     nav.innerHTML = SITE_PAGES
       .filter(p => !p.archived || p.fixed)
-      .map(p => `<a href="${p.file}" class="${p.id === currentId ? "active" : ""}">${p.emoji} ${p.label}</a>`)
+      .map(p => {
+        if (p.locked && p.id !== currentId) {
+          return `<a href="#" class="locked" data-locked="1" aria-disabled="true" title="Bientôt disponible">🔒 ${p.label}</a>`;
+        }
+        return `<a href="${p.file}" class="${p.id === currentId ? "active" : ""}">${p.emoji} ${p.label}</a>`;
+      })
       .join("");
   }
 
+  /* ---------- 🔒 ANIMATION CHAÎNES + SECOUSSE ---------- */
+  let lockBusy = false;
+  window.lockedClick = function () {
+    if (lockBusy) return;
+    lockBusy = true;
+
+    const o = document.createElement("div");
+    o.className = "chains";
+    o.innerHTML =
+      '<div class="chain" style="--a:-24deg;--y:-70px;--from:-130vw"></div>' +
+      '<div class="chain" style="--a:24deg;--y:70px;--from:130vw"></div>' +
+      '<div class="chain" style="--a:0deg;--y:0px;--from:-130vw"></div>' +
+      '<div class="chains-lock">🔒<span>Pas encore, patience…</span></div>';
+    body.appendChild(o);
+
+    // L'écran bouge au moment où les chaînes s'abattent
+    setTimeout(() => body.classList.add("shake"), 250);
+    setTimeout(() => body.classList.remove("shake"), 1000);
+
+    // Petite vibration sur téléphone (si supporté)
+    try { if (navigator.vibrate) navigator.vibrate([90, 50, 90]); } catch (e) {}
+
+    setTimeout(() => { o.remove(); lockBusy = false; }, 2100);
+  };
+
+  // Un seul écouteur pour tous les éléments verrouillés (menu + cartes d'accueil)
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-locked]");
+    if (!t) return;
+    e.preventDefault();
+    window.lockedClick();
+  });
+
+  /* ---------- PÉTALES ---------- */
   function petals() {
     const list = (body.dataset.fall || "🌸,🌷,🌺,✨").split(",");
     const count = window.innerWidth < 600 ? 9 : 16;
@@ -39,6 +87,7 @@ const SITE_PAGES = [
     }
   }
 
+  /* ---------- ÉTINCELLES ---------- */
   function sparkles() {
     const hero = document.querySelector(".hero");
     if (!hero) return;
@@ -55,6 +104,7 @@ const SITE_PAGES = [
     }
   }
 
+  /* ---------- EXPLOSION D'EMOJIS ---------- */
   window.burst = function (emojis, n, x, y) {
     emojis = emojis || ["🌸", "💖", "✨", "🎀"];
     n = n || 14;
@@ -77,6 +127,7 @@ const SITE_PAGES = [
     }
   };
 
+  /* ---------- DÉPLACEMENT (souris + tactile) ---------- */
   let zTop = 30;
   function makeDraggable(el, onSave) {
     let sx, sy, sl, st, active = false;
@@ -143,6 +194,7 @@ const SITE_PAGES = [
     return `<div class="polaroid"><img id="${id}" src="${src}" alt=""><small>${caption || ""}</small></div>`;
   };
 
+  /* ---------- PIED DE PAGE ---------- */
   function footer() {
     const f = document.createElement("footer");
     f.className = "footer";
