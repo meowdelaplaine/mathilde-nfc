@@ -1,14 +1,14 @@
-/* 📖 BOOK — suivi de lecture simple et sans pression
+/* BOOK : suivi de lecture simple et sans pression
    Seul le titre est obligatoire : tout le reste est facultatif.
    Les données sont enregistrées sur l'appareil (localStorage). */
 
 const KEY = "book-list-v1";
 const GOAL_KEY = "book-goal-v1";
 
-const STATUS_LABEL = { todo: "📌 À lire", reading: "📖 En cours", done: "✅ Lu" };
+const STATUS_LABEL = { todo: "À lire", reading: "En cours", done: "Lu" };
 const STATUS_NEXT  = { todo: "reading", reading: "done", done: "todo" };
 const STATUS_RANK  = { reading: 0, todo: 1, done: 2 };
-const OWN_LABEL = { physical: "📚 Physique", digital: "📱 Numérique", borrowed: "🤝 Emprunté", wish: "🛒 À acheter" };
+const OWN_LABEL = { physical: "Physique", digital: "Numérique", borrowed: "Emprunté", wish: "À acheter" };
 const OWN_NEXT  = { physical: "digital", digital: "borrowed", borrowed: "wish", wish: "physical" };
 
 let books = [];
@@ -23,7 +23,7 @@ const listEl = $("list"), emptyEl = $("noBook"), statsEl = $("stats");
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(books)); } catch (e) {} }
 
-// Texte sans accents / majuscules / ponctuation (pour détecter les doublons et chercher)
+// Texte sans accents / majuscules / ponctuation (doublons et recherche)
 function norm(s) {
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").trim();
@@ -41,15 +41,15 @@ function renderStats() {
     [books.filter(b => b.own === "physical").length, "en physique"],
     [books.filter(b => b.own === "wish").length, "à acheter"]
   ];
-  statsEl.innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  statsEl.innerHTML = items.map(([n, l]) => '<div class="stat"><b>' + n + "</b><span>" + l + "</span></div>").join("");
 
   const bar = $("goalBar"), txt = $("goalTxt");
   if (goal > 0) {
     bar.parentElement.style.display = "block";
     bar.style.width = Math.min(100, doneYear / goal * 100) + "%";
     txt.textContent = doneYear >= goal
-      ? "🎉 Objectif atteint : " + doneYear + " livre(s) lus en " + year + " !"
-      : doneYear + " / " + goal + " livres lus en " + year + " — à ton rythme 🌷";
+      ? "Objectif atteint : " + doneYear + " livre(s) lus en " + year + "."
+      : doneYear + " / " + goal + " livres lus en " + year + ", à ton rythme.";
   } else {
     bar.parentElement.style.display = "none";
     txt.textContent = "Facultatif : fixe-toi un objectif doux pour " + year + ", ou laisse vide.";
@@ -72,8 +72,8 @@ function render() {
   const shown = books.map((b, i) => ({ b, i })).filter(o => matches(o.b))
     .sort((x, y) => STATUS_RANK[x.b.status] - STATUS_RANK[y.b.status]);
   emptyEl.style.display = shown.length ? "none" : "block";
-  emptyEl.textContent = books.length ? "Aucun livre ne correspond à ce filtre 🌷"
-                                     : "Ta bibliothèque est vide : ajoute ton premier livre ci-dessus 📖";
+  emptyEl.textContent = books.length ? "Aucun livre ne correspond à ce filtre."
+                                     : "Ta bibliothèque est vide : ajoute ton premier livre ci-dessus.";
 
   shown.forEach(({ b, i }) => {
     const li = document.createElement("li");
@@ -102,7 +102,7 @@ function render() {
     st.addEventListener("click", e => {
       b.status = STATUS_NEXT[b.status];
       b.finished = b.status === "done" ? (b.finished || new Date().toISOString()) : null;
-      if (b.status === "done") burst(["📖", "⭐", "🌸"], 10, e.clientX, e.clientY);
+      if (b.status === "done") burst([25, 1, 12], 10, e.clientX, e.clientY);
       save(); render();
     });
 
@@ -112,19 +112,19 @@ function render() {
     ow.title = "Changer : physique / numérique / emprunté / à acheter";
     ow.addEventListener("click", () => { b.own = OWN_NEXT[b.own]; save(); render(); });
 
-    // étoiles (facultatif, re-clic = effacer)
+    // étoiles (image emo25 ; facultatif, re-clic = effacer)
     const stars = document.createElement("span");
     stars.className = "stars";
     for (let n = 1; n <= 5; n++) {
       const s = document.createElement("button");
-      s.type = "button"; s.textContent = "⭐"; s.setAttribute("aria-label", n + " étoile(s)");
+      s.type = "button"; s.innerHTML = emoImg(25); s.setAttribute("aria-label", n + " étoile(s)");
       if (n <= b.rating) s.className = "on";
       s.addEventListener("click", () => { b.rating = (b.rating === n ? 0 : n); save(); render(); });
       stars.appendChild(s);
     }
 
     const note = document.createElement("button");
-    note.type = "button"; note.className = "x"; note.textContent = "✏️"; note.setAttribute("aria-label", "Ajouter une note");
+    note.type = "button"; note.className = "x"; note.textContent = "Note";
     note.addEventListener("click", () => {
       const v = prompt("Une petite note (facultatif) :", b.note || "");
       if (v === null) return;
@@ -132,7 +132,7 @@ function render() {
     });
 
     const del = document.createElement("button");
-    del.type = "button"; del.className = "x"; del.textContent = "🗑️"; del.setAttribute("aria-label", "Supprimer");
+    del.type = "button"; del.className = "x"; del.textContent = "Supprimer";
     del.addEventListener("click", () => {
       if (confirm("Supprimer « " + b.title + " » ?")) { books.splice(i, 1); save(); render(); }
     });
@@ -140,7 +140,7 @@ function render() {
     li.append(info, st, ow, stars, note, del);
     if (b.note) {
       const p = document.createElement("p");
-      p.className = "note"; p.textContent = "📝 " + b.note;
+      p.className = "note"; p.textContent = b.note;
       li.appendChild(p);
     }
     listEl.appendChild(li);
@@ -155,14 +155,14 @@ $("addForm").addEventListener("submit", e => {
   const author = $("newAuthor").value.trim();
   const own = $("newOwn").value;
 
-  // Détection de doublon : évite de racheter un livre que tu as déjà
+  // Détection de doublon : évite de racheter un livre déjà possédé
   const dup = books.find(b => norm(b.title) === norm(title));
   if (dup && !confirm("« " + dup.title + " » est déjà dans ta bibliothèque (" + OWN_LABEL[dup.own] + "). L'ajouter quand même ?")) return;
 
   books.unshift({ title, author, own, status: "todo", rating: 0, note: "", finished: null });
   $("newTitle").value = ""; $("newAuthor").value = "";
   save(); render();
-  burst(["📖", "✨", "🌸"], 8);
+  burst([12, 16], 8);
 });
 
 /* ---------- "QUE LIRE MAINTENANT ?" ---------- */
@@ -171,10 +171,10 @@ $("pick").addEventListener("click", e => {
   const phys = todo.filter(b => b.own === "physical");
   const pool = phys.length ? phys : todo;
   const out = $("pickMsg");
-  if (!pool.length) { out.textContent = "Ta pile à lire est vide : ajoute un livre ou profite d'une pause 🌷"; return; }
+  if (!pool.length) { out.textContent = "Ta pile à lire est vide : ajoute un livre ou profite d'une pause."; return; }
   const b = pool[Math.floor(Math.random() * pool.length)];
-  out.textContent = "Et si tu lisais « " + b.title + " » ? 📖" + (phys.length ? " (tu l'as en physique !)" : "");
-  burst(["📖", "✨", "🌸"], 10, e.clientX, e.clientY);
+  out.textContent = "Et si tu lisais « " + b.title + " » ?" + (phys.length ? " Tu l'as en physique." : "");
+  burst([17, 18, 12], 10, e.clientX, e.clientY);
 });
 
 /* ---------- OBJECTIF DOUX ---------- */
@@ -203,10 +203,10 @@ $("search").addEventListener("input", e => { query = norm(e.target.value); rende
 render();
 
 spawnStickers([
-  { c: "📖", x: 3,  y: 8,  s: 50 },
-  { c: "🌸", x: 87, y: 10, s: 52 },
-  { c: "🔖", x: 5,  y: 45, s: 42 },
-  { c: "☕", x: 88, y: 50, s: 46 },
-  { c: "🦋", x: 4,  y: 80, s: 46 },
-  { c: "📚", x: 87, y: 85, s: 52 }
+  { e: 27, x: 2,  y: 6,  s: 56 },
+  { e: 32, x: 87, y: 8,  s: 56 },
+  { e: 17, x: 3,  y: 42, s: 50 },
+  { e: 18, x: 88, y: 46, s: 50 },
+  { e: 29, x: 2,  y: 80, s: 56 },
+  { e: 22, x: 88, y: 84, s: 52 }
 ]);
