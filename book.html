@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎀 Liste d'anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="anime" data-fall="🌸,🎀,⭐,✨">
+
+  <nav id="nav"></nav>
+
+  <header class="hero">
+    <div class="speedlines"></div>
+    <p class="kicker">✿ アニメ ✿</p>
+    <h1 class="manga-title">Ma liste d'anime</h1>
+    <p class="sub">À voir, en cours, déjà adorés… note-les avec des étoiles ⭐</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="wrap">
+
+      <section class="card">
+        <h2>➕ Ajouter un anime</h2>
+        <form class="row" id="addForm">
+          <input type="text" id="newTitle" placeholder="Titre de l'anime…" maxlength="60" required>
+          <button class="btn" type="submit">Ajouter 🌸</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>📺 Ma liste</h2>
+        <div class="tabs" id="filters">
+          <button type="button" data-f="all" class="on">Tous</button>
+          <button type="button" data-f="todo">À voir</button>
+          <button type="button" data-f="watching">En cours</button>
+          <button type="button" data-f="done">Terminés</button>
+        </div>
+        <p><small>Touche l'étiquette de statut pour la changer. Les données sont enregistrées sur cet appareil.</small></p>
+        <ul class="anime-list" id="list"></ul>
+        <p class="empty" id="noAnime">Rien ici pour l'instant ✨</p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="anime.js"></script>
+</body>
+</html>
