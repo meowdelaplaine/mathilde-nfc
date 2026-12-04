@@ -3,47 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🎂 Anniversaire 26</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <title>Anniversaire 26 ans!</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="theme-anniv" data-page="anniv26" data-fall="🌸,🎈,🎉,✨,💖">
+<body class="theme-anniv" data-page="anniv26" data-fall="1,2,5,6,14">
 
   <nav id="nav"></nav>
 
-  <header class="hero">
+  <header class="hero" data-kanji="祝">
     <div class="speedlines"></div>
-    <p class="kicker">✿ 26 ANS ✿</p>
-    <h1 class="manga-title" id="title">Joyeux anniversaire !</h1>
-    <p class="sub" id="subtitle">Une page rien que pour toi 🎂</p>
+    <p class="kicker">Épisode 26 · Spécial 26 ans</p>
+    <h1 class="hero-title" id="title">Joyeux <em>anniversaire</em></h1>
+    <p class="sub">Un épisode spécial, rien que pour toi.</p>
   </header>
 
   <main class="stage" id="stage">
     <div class="wrap">
 
       <section class="card">
-        <h2>⏳ Compte à rebours</h2>
+        <h2>Compte à rebours</h2>
         <div class="countdown" id="countdown"></div>
         <p class="center" id="cdMsg"></p>
       </section>
 
       <section class="card center">
-        <h2 style="justify-content:center">🎁 Ton cadeau</h2>
-        <button class="gift" type="button" id="gift" aria-label="Ouvrir le cadeau">🎁</button>
-        <p id="giftMsg" style="font-weight:700">Touche le cadeau pour l'ouvrir !</p>
+        <h2 style="justify-content:center">Ton cadeau</h2>
+        <button class="gift" type="button" id="gift" aria-label="Ouvrir le cadeau"></button>
+        <p id="giftMsg" style="font-family:var(--serif);font-style:italic;font-size:1.3rem">Touche le cadeau pour l'ouvrir.</p>
       </section>
 
       <section class="card">
-        <h2>💌 26 raisons de te dire merci</h2>
-        <p><small>Touche une carte pour la révéler.</small></p>
+        <h2>26 raisons de te dire merci</h2>
+        <p style="color:var(--muted)">Touche une carte pour la révéler.</p>
         <div class="reasons" id="reasons"></div>
       </section>
 
       <section class="card center">
-        <h2 style="justify-content:center">🎉 Fête</h2>
-        <button class="btn" type="button" id="party">Lancer les confettis 🎊</button>
+        <h2 style="justify-content:center">Célébrons</h2>
+        <button class="btn" type="button" id="party">Lancer les confettis</button>
       </section>
 
     </div>
