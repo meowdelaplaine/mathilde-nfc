@@ -29,8 +29,9 @@ const DAYS = [
   "Relis la liste de tes fiertés de 2026.",
   "Ce soir, profite pleinement de la magie de Noël."
 ];
-// Images affichées dans les cases ouvertes (numéros emoN, répétés en boucle)
-const ICONS = [11, 15, 9, 5, 6, 16, 12, 1, 2, 7, 17, 18];
+// Images affichées dans les cases ouvertes (numéros emoN, répétés en boucle) :
+// flocons, thé, café, lanterne, étoile, coeur, coeur dessiné, pivoine, sakura, papillon, érable, ginkgo
+const ICONS = [7, 17, 18, 19, 25, 1, 23, 13, 12, 22, 15, 16];
 
 const today = new Date();
 const inDecember = today.getFullYear() === YEAR && today.getMonth() === 11;
@@ -62,7 +63,7 @@ function renderDoors() {
       if (!opened.includes(n)) {
         opened.push(n);
         try { localStorage.setItem("advent-" + YEAR, JSON.stringify(opened)); } catch (er) {}
-        burst([11, 5, 9, 1], 14, e.clientX, e.clientY);
+        burst([7, 25, 1], 14, e.clientX, e.clientY);
       }
       msg.textContent = "Case " + n + " : " + DAYS[n - 1];
       renderDoors();
@@ -98,9 +99,9 @@ function tick() {
 tick();
 timer = setInterval(tick, 1000);
 
-// ---------- Neige ----------
+// ---------- Neige (flocons = emo7) ----------
 document.getElementById("snow").addEventListener("click", () => {
-  for (let i = 0; i < 5; i++) setTimeout(() => burst([11, 5, 15, 1], 20,
+  for (let i = 0; i < 5; i++) setTimeout(() => burst([7, 7, 25, 1], 20,
     Math.random() * window.innerWidth, 120 + Math.random() * 300), i * 200);
   document.getElementById("xmasMsg").textContent = "Joyeux Noël.";
 });
@@ -108,11 +109,11 @@ document.getElementById("snow").addEventListener("click", () => {
 // ---------- Décors déplaçables ----------
 // Pour ajouter une photo : { html: polaroid("images/noel1.jpg", "Noël"), x: 5, y: 40 }
 spawnStickers([
-  { e: 15, x: 3,  y: 8,  s: 58 },
-  { e: 11, x: 87, y: 10, s: 54 },
-  { e: 9,  x: 5,  y: 40, s: 50 },
-  { e: 5,  x: 88, y: 45, s: 42 },
-  { e: 17, x: 4,  y: 72, s: 48 },
-  { e: 1,  x: 86, y: 78, s: 52 },
-  { e: 12, x: 46, y: 95, s: 44 }
+  { e: 7,  x: 2,  y: 8,  s: 58 },
+  { e: 19, x: 88, y: 10, s: 54 },
+  { e: 17, x: 3,  y: 40, s: 52 },
+  { e: 25, x: 89, y: 45, s: 44 },
+  { e: 18, x: 3,  y: 72, s: 52 },
+  { e: 7,  x: 87, y: 78, s: 52 },
+  { e: 1,  x: 46, y: 95, s: 44 }
 ]);
