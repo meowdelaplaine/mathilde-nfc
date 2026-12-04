@@ -6,38 +6,33 @@
   <title>Noël 2026</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="theme-noel" data-page="noel2026" data-fall="7,7,12,25,7">
+<body class="theme-noel" data-page="noel2026">
 
   <nav id="nav"></nav>
 
   <header class="hero" data-kanji="雪">
     <div class="speedlines"></div>
     <p class="kicker">Épisode 06 · Spécial Noël</p>
-    <h1 class="hero-title">Magie de <em>Noël</em></h1>
-    <p class="sub">Un calendrier de l'avent, un jour à la fois.</p>
+    <h1 class="hero-title">Joyeux <em>Noël</em></h1>
+    <p class="sub">Un cadeau t'attend.</p>
   </header>
 
   <main class="stage" id="stage">
     <div class="wrap">
 
-      <section class="card">
-        <h2>Avant Noël</h2>
-        <div class="countdown" id="countdown"></div>
-        <p class="center" id="cdMsg"></p>
+      <!-- Le gros cadeau -->
+      <section class="card center gift-card" id="giftCard">
+        <p class="gift-hint">Touche le cadeau pour l'ouvrir.</p>
+        <button class="big-gift" type="button" id="bigGift" aria-label="Ouvrir le cadeau"></button>
       </section>
 
-      <section class="card">
-        <h2><img class="emo h-ico" src="images/emo11.png" alt="" onerror="this.style.display='none'">Calendrier de l'avent</h2>
-        <p class="today-msg" id="todayMsg"></p>
-        <div class="advent" id="advent"></div>
-        <p style="color:var(--muted);font-size:.9rem">Une case s'ouvre à partir de sa date (1er au 24 décembre).</p>
-      </section>
-
-      <section class="card center">
-        <h2 style="justify-content:center">Il neige</h2>
-        <button class="btn" type="button" id="snow">Faire neiger</button>
-        <p id="xmasMsg" class="pick"></p>
-      </section>
+      <!-- La lettre (remplie par noel.js) -->
+      <div class="letter-wrap" id="letterWrap">
+        <article class="letter" id="letter"></article>
+        <p class="letter-tools">
+          <button class="btn small alt" type="button" id="closeLetter">Refermer le cadeau</button>
+        </p>
+      </div>
 
     </div>
   </main>
