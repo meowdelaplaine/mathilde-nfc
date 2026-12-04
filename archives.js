@@ -8,15 +8,15 @@ document.getElementById("noArchive").style.display = archived.length ? "none" : 
 grid.innerHTML = archived.map(p => `
   <a class="page-card" href="${p.file}" data-kanji="${p.kanji}">
     <span class="ep">${p.ep}</span>
-    <h3>${p.label}</h3>
+    <h3>${emoImg(p.icon, "card-ico", true)}${p.label}</h3>
     <p>${p.desc}</p>
     <span class="badge">Archivé</span>
   </a>`).join("");
 
 spawnStickers([
-  { e: 8, x: 4,  y: 15, s: 52 },
-  { e: 1, x: 86, y: 12, s: 54 },
-  { e: 7, x: 5,  y: 60, s: 48 },
-  { e: 2, x: 87, y: 65, s: 54 },
-  { e: 4, x: 46, y: 90, s: 46 }
+  { e: 15, x: 3,  y: 12, s: 56 },
+  { e: 16, x: 87, y: 10, s: 56 },
+  { e: 14, x: 4,  y: 58, s: 52 },
+  { e: 19, x: 88, y: 62, s: 52 },
+  { e: 12, x: 46, y: 90, s: 52 }
 ]);
