@@ -3,46 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>📖 Book</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <title>Book</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="book" data-fall="🌸,📖,✨,🌷">
+<body data-page="book" data-fall="1,4,1,2">
 
   <nav id="nav"></nav>
 
-  <header class="hero">
+  <header class="hero" data-kanji="本">
     <div class="speedlines"></div>
-    <p class="kicker">✿ BOOKS ✿</p>
-    <h1 class="manga-title">Ma bibliothèque</h1>
-    <p class="sub">Sans pression : ajoute un titre, le reste est facultatif 📖</p>
+    <p class="kicker">Épisode 03 · 第三話</p>
+    <h1 class="hero-title">Ma <em>bibliothèque</em></h1>
+    <p class="sub">Un titre suffit pour commencer. Le reste est facultatif.</p>
   </header>
 
   <main class="stage" id="stage">
     <div class="wrap">
 
       <section class="card">
-        <h2>➕ Ajouter un livre</h2>
+        <h2>Ajouter un livre</h2>
         <form class="row book-form" id="addForm">
           <input type="text" id="newTitle" placeholder="Titre (obligatoire)" maxlength="90" required>
           <input type="text" id="newAuthor" placeholder="Auteur (facultatif)" maxlength="60">
           <select id="newOwn" aria-label="Format">
-            <option value="physical">📚 Je l'ai en physique</option>
-            <option value="digital">📱 Numérique / audio</option>
-            <option value="borrowed">🤝 Emprunté</option>
-            <option value="wish">🛒 À acheter</option>
+            <option value="physical">Physique</option>
+            <option value="digital">Numérique / Audio</option>
+            <option value="borrowed">Emprunté</option>
+            <option value="wish">À acheter</option>
           </select>
-          <button class="btn" type="submit">Ajouter 🌸</button>
+          <button class="btn" type="submit">Ajouter</button>
         </form>
       </section>
 
       <section class="card">
-        <h2>📊 En un coup d'œil</h2>
+        <h2>En un coup d'œil</h2>
         <div class="stats" id="stats"></div>
         <div class="goal-row">
-          <label for="goalInput">🎯 Objectif doux de l'année :</label>
+          <label for="goalInput">Objectif de l'année :</label>
           <input type="number" id="goalInput" min="0" max="999" placeholder="0" style="width:90px">
         </div>
         <div class="progress"><i id="goalBar"></i></div>
@@ -50,14 +47,14 @@
       </section>
 
       <section class="card center">
-        <h2 style="justify-content:center">🎲 Que lire maintenant ?</h2>
-        <button class="btn" type="button" id="pick">Pioche-moi un livre ✨</button>
+        <h2 style="justify-content:center">Que lire maintenant ?</h2>
+        <button class="btn" type="button" id="pick">Pioche-moi un livre</button>
         <p class="pick" id="pickMsg"></p>
       </section>
 
       <section class="card">
-        <h2>📚 Ma bibliothèque</h2>
-        <input type="text" id="search" class="search" placeholder="🔍 Chercher un titre ou un auteur…">
+        <h2>Ma bibliothèque</h2>
+        <input type="text" id="search" class="search" placeholder="Chercher un titre ou un auteur…">
 
         <div class="tabs" id="statusFilters">
           <button type="button" data-f="all" class="on">Tous</button>
@@ -67,12 +64,12 @@
         </div>
         <div class="tabs" id="ownFilters">
           <button type="button" data-f="all" class="on">Tous formats</button>
-          <button type="button" data-f="physical">📚 En physique</button>
-          <button type="button" data-f="notphys">Pas en physique</button>
-          <button type="button" data-f="wish">🛒 À acheter</button>
+          <button type="button" data-f="physical">En physique</button>
+          <button type="button" data-f="notphys">Numérique</button>
+          <button type="button" data-f="wish">À acheter</button>
         </div>
 
-        <p><small>Touche l'étiquette de statut ou de format pour la changer. Données enregistrées sur cet appareil.</small></p>
+        <p style="color:var(--muted);font-size:.9rem">Touche l'étiquette de statut ou de format pour la changer. Données enregistrées sur cet appareil.</p>
         <ul class="book-list" id="list"></ul>
         <p class="empty" id="noBook"></p>
       </section>
