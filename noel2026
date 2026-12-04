@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎄 Noël 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-noel" data-page="noel2026" data-fall="❄️,🌸,✨,❄️,🎄">
+
+  <nav id="nav"></nav>
+
+  <header class="hero">
+    <div class="speedlines"></div>
+    <p class="kicker">✿ NOËL 2026 ✿</p>
+    <h1 class="manga-title">Magie de Noël</h1>
+    <p class="sub">Un petit calendrier de l'avent rien que pour toi 🎄</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="wrap">
+
+      <section class="card">
+        <h2>⏳ Avant Noël</h2>
+        <div class="countdown" id="countdown"></div>
+        <p class="center" id="cdMsg"></p>
+      </section>
+
+      <section class="card">
+        <h2>🎁 Calendrier de l'avent</h2>
+        <p class="today-msg" id="todayMsg"></p>
+        <div class="advent" id="advent"></div>
+        <p><small>Une case s'ouvre à partir de sa date (1er au 24 décembre).</small></p>
+      </section>
+
+      <section class="card center">
+        <h2 style="justify-content:center">❄️ Pluie de neige</h2>
+        <button class="btn" type="button" id="snow">Faire neiger ❄️</button>
+        <p id="xmasMsg" style="font-weight:700"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="noel.js"></script>
+</body>
+</html>
