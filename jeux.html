@@ -3,33 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🎮 Jeux</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <title>Jeux</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="jeux" data-fall="🌸,🎮,⭐,✨">
+<body data-page="jeux" data-fall="1,2,1,5">
 
   <nav id="nav"></nav>
 
-  <header class="hero">
+  <header class="hero" data-kanji="遊">
     <div class="speedlines"></div>
-    <p class="kicker">✿ GAME TIME ✿</p>
-    <h1 class="manga-title">Salle de jeux</h1>
-    <p class="sub">Trois petits jeux pour se détendre 🎀</p>
+    <p class="kicker">Épisode 04 · 第四話</p>
+    <h1 class="hero-title"><em>Interlude</em></h1>
+    <p class="sub">Quelques jeux entre deux épisodes.</p>
   </header>
 
   <main class="stage" id="stage">
     <div class="wrap">
       <div class="tabs" id="gameTabs">
-        <button type="button" data-p="memory" class="on">🃏 Memory</button>
-        <button type="button" data-p="catch">🌸 Attrape-pétales</button>
-        <button type="button" data-p="quiz">🎌 Quiz manga</button>
+        <button type="button" data-p="memory" class="on">Memory</button>
+        <button type="button" data-p="catch">Pétales</button>
+        <button type="button" data-p="quiz">Quiz anime</button>
       </div>
 
       <section class="card panel on" id="memory">
-        <h2>🃏 Memory des fleurs</h2>
+        <h2>Memory</h2>
         <p>Trouve toutes les paires avec le moins de coups possible.</p>
         <div class="row">
           <span>Coups : <b id="moves">0</b></span>
@@ -41,21 +38,21 @@
       </section>
 
       <section class="card panel" id="catch">
-        <h2>🌸 Attrape-pétales</h2>
-        <p>Touche un maximum de pétales en 30 secondes !</p>
+        <h2>Pétales</h2>
+        <p>Attrape un maximum de pétales en 30 secondes. L'étoile vaut 3 points.</p>
         <div class="row">
           <span>Score : <b id="score">0</b></span>
-          <span>Temps : <b id="time">30</b>s</span>
+          <span>Temps : <b id="time">30</b> s</span>
           <span>Record : <b id="bestCatch">0</b></span>
-          <button class="btn small" type="button" id="catchStart">Jouer !</button>
+          <button class="btn small" type="button" id="catchStart">Jouer</button>
         </div>
         <div class="arena" id="arena"></div>
         <p class="center big-score" id="catchMsg"></p>
       </section>
 
       <section class="card panel" id="quiz">
-        <h2>🎌 Quiz manga</h2>
-        <p id="quizQ" style="font-weight:700"></p>
+        <h2>Quiz anime</h2>
+        <p id="quizQ" style="font-weight:500"></p>
         <div id="quizOpts"></div>
         <p class="center big-score" id="quizMsg"></p>
         <div class="center"><button class="btn small" type="button" id="quizReset">Recommencer</button></div>
