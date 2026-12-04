@@ -1,9 +1,10 @@
 /* ANNIVERSAIRE 26
+   PERSONNALISE ICI (tout en haut du fichier) :
 */
 const CONFIG = {
-  prenom: "Mathilde",              
-  date: "2026-08-09T00:00:00",  
-  messageCadeau: "Joyeux anniversaire ! Merci d'être une personne aussi précieuse. Ce cadeau est rempli de petites attentions rien que pour toi."
+  prenom: "Prénom",              // le prénom de la personne
+  date: "2026-12-20T00:00:00",   // date de l'anniversaire (AAAA-MM-JJTHH:MM:SS), à modifier
+  messageCadeau: "Joyeux anniversaire ! Merci d'être une personne aussi précieuse. Cette surprise est remplie de petites attentions rien que pour toi."
 };
 
 // Les 26 raisons : remplace-les par tes vraies phrases personnelles
@@ -64,47 +65,48 @@ function tick() {
 tick();
 timer = setInterval(tick, 1000);
 
-// ---------- Cadeau (image emo9, puis emo6 une fois ouvert) ----------
+// ---------- Surprise : le gâteau (emo10) ; l'ouvrir fait monter des ballons (emo20) ----------
 const gift = document.getElementById("gift");
-gift.innerHTML = emoImg(9);
+gift.innerHTML = emoImg(10);
 gift.addEventListener("click", e => {
-  gift.innerHTML = emoImg(6);
   gift.style.animation = "none";
   document.getElementById("giftMsg").textContent = CONFIG.messageCadeau;
-  burst([1, 2, 5, 6, 14], 26, e.clientX, e.clientY);
+  burst([1, 23, 25, 12, 13], 26, e.clientX, e.clientY);
+  floatBalloons(9);
 });
 
-// ---------- 26 raisons (enveloppe = emo16) ----------
+// ---------- 26 raisons (enveloppe fermée = emo5) ----------
 const box = document.getElementById("reasons");
 REASONS.forEach((r, i) => {
   const d = document.createElement("div");
   d.className = "reason locked";
-  d.innerHTML = emoImg(16, "", true) + "<span>" + (i + 1) + "</span>";
+  d.innerHTML = emoImg(5, "", true) + "<span>" + (i + 1) + "</span>";
   d.addEventListener("click", e => {
     if (!d.classList.contains("locked")) return;
     d.classList.remove("locked");
     d.innerHTML = '<span class="n">' + (i + 1) + ".</span>" + r;
-    burst([6], 4, e.clientX, e.clientY);
+    burst([1, 23], 4, e.clientX, e.clientY);
   });
   box.appendChild(d);
 });
 
-// ---------- Confettis ----------
+// ---------- Fête : confettis d'images + ballons ----------
 document.getElementById("party").addEventListener("click", () => {
-  for (let i = 0; i < 4; i++) setTimeout(() => burst([1, 2, 5, 6, 13, 14], 24,
+  floatBalloons(7);
+  for (let i = 0; i < 4; i++) setTimeout(() => burst([1, 23, 25, 12, 13, 22], 24,
     Math.random() * window.innerWidth, 150 + Math.random() * 300), i * 250);
 });
 
 // ---------- Décors + photos ----------
 // Mets tes photos dans le dossier "images" (photo1.jpg, photo2.jpg, photo3.jpg).
 spawnStickers([
-  { e: 13, x: 3,  y: 6,  s: 58 },
-  { e: 14, x: 88, y: 8,  s: 50 },
-  { html: polaroid("images/photo1.jpg", "Souvenir 1"), x: 3,  y: 30 },
-  { html: polaroid("images/photo2.jpg", "Souvenir 2"), x: 80, y: 36 },
-  { e: 1,  x: 6,  y: 55, s: 50 },
-  { html: polaroid("images/photo3.jpg", "Souvenir 3"), x: 78, y: 62 },
-  { e: 6,  x: 5,  y: 78, s: 46 },
-  { e: 5,  x: 88, y: 88, s: 44 },
-  { e: 9,  x: 45, y: 94, s: 48 }
+  { e: 19, x: 2,  y: 5,  s: 56 },
+  { e: 25, x: 89, y: 8,  s: 46 },
+  { html: polaroid("images/photo1.jpg", "Souvenir 1"), x: 2,  y: 28 },
+  { html: polaroid("images/photo2.jpg", "Souvenir 2"), x: 78, y: 34 },
+  { e: 13, x: 4,  y: 54, s: 56 },
+  { html: polaroid("images/photo3.jpg", "Souvenir 3"), x: 76, y: 60 },
+  { e: 23, x: 4,  y: 78, s: 50 },
+  { e: 3,  x: 86, y: 84, s: 58 },
+  { e: 9,  x: 44, y: 94, s: 52 }
 ]);
